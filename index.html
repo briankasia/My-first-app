@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Performance Tuning Engine</title>
+    <style>
+        body { background-color: #0d1117; color: #c9d1d9; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; text-align: center; margin-top: 50px; }
+        
+        /* The Garage Monitor */
+        #monitor {
+            background-color: #161b22; border: 2px solid #30363d; border-radius: 10px;
+            width: 500px; margin: 20px auto; padding: 30px; box-shadow: 0px 10px 30px rgba(0,0,0,0.8);
+        }
+        
+        h1 { color: #58a6ff; margin-bottom: 5px; }
+        
+        /* PP Display */
+        #ppDisplay { font-size: 70px; font-weight: bold; margin: 10px 0; color: #3fb950; }
+        .limit-text { font-size: 18px; color: #8b949e; font-weight: bold; margin-bottom: 5px; }
+        
+        /* Upgrades */
+        .upgrade-btn {
+            background-color: #21262d; color: #c9d1d9; font-size: 16px; padding: 15px;
+            border: 1px solid #30363d; border-radius: 5px; cursor: pointer; width: 90%; margin: 8px auto;
+            display: flex; justify-content: space-between; align-items: center; transition: 0.2s;
+        }
+        .upgrade-btn:hover { background-color: #30363d; border-color: #8b949e; }
+        
+        .pp-cost { color: #ff7b72; font-weight: bold; }
+        
+        /* The Red Warning Light */
+        #warningText { color: #ff7b72; font-size: 16px; font-weight: bold; height: 30px; margin-top: 15px; }
+        
+        .reset-btn {
+            background-color: #8b949e; color: #0d1117; font-weight: bold; padding: 10px 20px;
+            border: none; border-radius: 5px; cursor: pointer; margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="monitor">
+        <h1>Tuning Engine</h1>
+        
+        <div class="limit-text">TARGET EVENT: Lightweight K-Cup</div>
+        <div class="limit-text" style="color: #ff7b72;">MAX REGULATION LIMIT: 400.00 PP</div>
+        
+        <!-- The big green number -->
+        <div id="ppDisplay">345.00</div>
+        
+        <div id="warningText"></div>
+
+        <!-- The Parts Shop -->
+        <!-- Notice we are passing TWO parameters into the machine: Name and PP Cost -->
+        <button class="upgrade-btn" onclick="installPart('Racing Exhaust', 12.50)">
+            <span>Racing Exhaust</span> <span class="pp-cost">+12.50 PP</span>
+        </button>
+        <button class="upgrade-btn" onclick="installPart('Sports Suspension', 20.00)">
+            <span>Sports Suspension</span> <span class="pp-cost">+20.00 PP</span>
+        </button>
+        <button class="upgrade-btn" onclick="installPart('Weight Reduction (Stage 1)', 28.50)">
+            <span>Weight Reduction (Stage 1)</span> <span class="pp-cost">+28.50 PP</span>
+        </button>
+        
+        <button class="reset-btn" onclick="resetTune()">Reset Tune</button>
+    </div>
+
+  <script>
+        var maxPP = 400.00;
+        var basePP = 345.00;
+        var currentPP = basePP;
+
+        // 1. THE LOAD GAME SEQUENCE
+        // Before we do anything, we ask the browser's hard drive: "Do you have a saved file named 'myCarSave'?"
+        var savedData = localStorage.getItem('myCarSave');
+
+        // If savedData is NOT null (meaning a save file actually exists!)
+        if (savedData !== null) {
+            
+            // localStorage always saves things as plain text (Strings). 
+            // We MUST convert it back into a real Number before we can do math with it!
+            currentPP = Number(savedData); 
+        }
+
+        // Draw the starting number (either the base PP or the loaded save file) as soon as the page opens!
+        document.getElementById('ppDisplay').innerText = currentPP.toFixed(2);
+
+
+        // 2. THE INSTALLATION LOGIC
+        function installPart(partName, ppIncrease) {
+            document.getElementById('warningText').innerText = "";
+
+            if (currentPP + ppIncrease > maxPP) {
+                document.getElementById('warningText').innerText = "⚠️ REGULATION BREACH: " + partName + " exceeds limits!";
+                return; 
+            }
+
+            currentPP = currentPP + ppIncrease;
+            document.getElementById('ppDisplay').innerText = currentPP.toFixed(2);
+
+            // 3. THE AUTO-SAVE FEATURE
+            // Every time an upgrade is successful, we overwrite the save file on the hard drive with the newest number!
+            localStorage.setItem('myCarSave', currentPP);
+        }
+
+
+        // 4. THE FACTORY RESET
+        function resetTune() {
+            currentPP = basePP;
+            document.getElementById('ppDisplay').innerText = currentPP.toFixed(2);
+            document.getElementById('warningText').innerText = "";
+            
+            // If they want to start over, we must physically delete the save file off their hard drive!
+            localStorage.removeItem('myCarSave');
+        }
+    </script>
